@@ -27,7 +27,7 @@ th{color:var(--white);font-weight:600}
 <main>
 <a class="back" href="/">← Zpět na web</a>
 <h1>Ochrana osobních údajů</h1>
-<p>Poslední aktualizace: 1. 12. 2026</p>
+<p>Poslední aktualizace: 23. 12. 2026</p>
 
 <h2>Správce webu a kontakt</h2>
 <p>Správce: Martin</p>
@@ -43,8 +43,7 @@ th{color:var(--white);font-weight:600}
 <thead><tr><th>Služba</th><th>Účel</th><th>Kdy</th></tr></thead>
 <tbody>
 <tr><td>Open-Meteo (api.open-meteo.com)</td><td>Aktuální počasí v Líních</td><td>po načtení stránky</td></tr>
-<tr><td>Aviation Weather Center (aviationweather.gov)</td><td>Zpráva METAR pro letiště LKLN</td><td>po načtení stránky</td></tr>
-<tr><td>ADSB.lol (api.adsb.lol, přes api.cors.lol) a OpenSky Network (opensky-network.org)</td><td>Zobrazení letadel v okolí</td><td>po načtení stránky</td></tr>
+<tr><td>Cloudflare Workers (workers.dev)</td><td>Zpráva METAR pro letiště LKLN (data z aviationweather.gov) a zobrazení letadel v okolí (data z adsb.lol). Dotaz těmto službám posílá náš mezičlánek na Cloudflare, ne prohlížeč návštěvníka.</td><td>METAR po načtení stránky, letadla když se mapa pokrytí objeví na obrazovce</td></tr>
 <tr><td>CARTO (basemaps.cartocdn.com)</td><td>Podkladové dlaždice map</td><td>až po kliknutí na „Zobrazit mapu“</td></tr>
 <tr><td>Cloudflare Web Analytics</td><td>Souhrnná statistika návštěvnosti a rychlosti načítání, bez cookies</td><td>po načtení stránky</td></tr>
 </tbody>

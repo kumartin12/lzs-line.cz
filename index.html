@@ -516,7 +516,7 @@ footer{background:#090a0b;border-top:1px solid rgba(255,255,255,.05);padding:1.5
 
   /* Coverage list */
   .ci-text { font-size: .95rem; }
-  .cov-vis { aspect-ratio: 4/3; }
+  .cov-vis { aspect-ratio: auto; height: 420px; }
 
   /* Weather bar */
   .weather-bar { padding: 1.5rem 1rem; }
@@ -1103,6 +1103,7 @@ html[data-theme="den"] #aplikace{--pl-line:rgba(0,0,0,.12);}
 .nav-links{gap:clamp(1rem,1.7vw,2.5rem);}
 .nav-links a{white-space:nowrap;}
 @media(min-width:961px) and (max-width:1320px){.nav-links{gap:.95rem;}.nav-links a{font-size:.82rem;letter-spacing:.05em;}nav{padding-left:1.5rem;padding-right:1.5rem;}}
+#lzsmap,#lzs-map-cr{background:#0D0E10;}
 </style>
 <section id="aplikace">
 <div class="wrap">
@@ -1376,127 +1377,99 @@ window.addEventListener("load", function() {
   }
   setTimeout(drawRadar, 800);
 
-  // adsb.lol live traffic
-  var planeLayer = {};
+  // Živá letadla: vlastní mezičlánek (Cloudflare Worker). Zdroj dat dotazy občas odmítne,
+  // proto se neúspěch rychle opakuje a poslední polohy zůstanou na mapě nejvýš 2 minuty.
+  var LETADLA_URL = "https://lzs-linecz.kuera.workers.dev/planes";
+  var planes = {}, planesAt = 0, planesStart = 0, planesN = 0, planesBusy = false, planesTimer = 0;
   var K07_HEX = ["456e57","456e56","456e55"]; // W-3A Sokol AČR hex kódy
+  var box = document.getElementById("lzsmap");
 
-  function planeIcon(hex, callsign, alt, ac) {
-    var isK07 = K07_HEX.some(h => hex && hex.toLowerCase().includes(h.toLowerCase()))
-             || (callsign && callsign.toUpperCase().includes("KRYSTOF"));
-    var size = isK07 ? 22 : 14;
-    var rot = (ac && ac.track) ? ac.track : 0;
-    var glow = isK07 ? "filter:drop-shadow(0 0 5px rgba(255,32,32,0.9));" : "filter:drop-shadow(0 0 2px rgba(0,0,0,0.9));";
-    var emoji = isK07 ? "🚁" : "✈️";
-    var div = "<span style=\"font-size:" + size + "px;line-height:1;display:inline-block;"
-      + glow
-      + "transform:rotate(" + (isK07 ? 0 : rot) + "deg);"
-      + "font-family:-apple-system,BlinkMacSystemFont,Segoe UI Emoji,Noto Color Emoji,sans-serif;\">"
-      + emoji + "</span>";
-    return L.divIcon({
-      html: div,
-      iconSize: [size, size],
-      iconAnchor: [size/2, size/2],
-      className: ""
-    });
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function isKrystof(ac) { return K07_HEX.indexOf(ac.hex.toLowerCase()) > -1 || /^KRYST/i.test(ac.flight || ""); }
+
+  function planeIcon(ac) {
+    var k = isKrystof(ac), size = k ? 24 : 18;
+    var html = k
+      ? "<span style='font-size:22px;line-height:1;filter:drop-shadow(0 0 5px rgba(255,32,32,.9));'>🚁</span>"
+      : "<svg width='18' height='18' viewBox='0 0 24 24' style='display:block;transform:rotate(" + (Number(ac.track) || 0) + "deg);filter:drop-shadow(0 0 2px #000);'><path fill='#F5F0EB' d='M12 1.5c.9 0 1.5 1 1.5 2.4v5.3l8 5v2l-8-2.5v5l2.3 1.8v1.6L12 21l-3.8 1.1v-1.6l2.3-1.8v-5l-8 2.5v-2l8-5V3.9c0-1.4.6-2.4 1.5-2.4z'/></svg>";
+    return L.divIcon({ html: html, iconSize: [size, size], iconAnchor: [size / 2, size / 2], className: "" });
+  }
+  function planePopup(ac) {
+    var k = isKrystof(ac), a = ac.alt_baro;
+    var alt = a === "ground" ? "na zemi" : typeof a === "number" ? Math.round(a * 0.3048).toLocaleString("cs-CZ") + " m" : "–";
+    return "<div style='font-family:Barlow Condensed,sans-serif;min-width:140px;font-size:13px;line-height:1.5;'>"
+      + "<b style='color:#D42B2B;font-size:15px;'>" + (k ? "🚁 KRYŠTOF 07" : "✈ " + esc(ac.flight || ac.hex)) + "</b><br>"
+      + (ac.t ? "Typ: " + esc(ac.t) + "<br>" : "") + "Výška: " + alt + "<br>"
+      + "Rychlost: " + (ac.gs ? Math.round(ac.gs * 1.852) + " km/h" : "–") + "</div>";
+  }
+
+  var tag = "position:absolute;z-index:1000;background:rgba(13,14,16,.85);padding:5px 10px;font-family:Barlow Condensed,sans-serif;font-size:13px;line-height:1.35;color:#D5D8DD;border:1px solid rgba(255,255,255,.14);";
+  var stav = document.createElement("div");
+  stav.id = "map-stav"; stav.setAttribute("role", "status");
+  stav.style.cssText = tag + "top:8px;left:8px;max-width:calc(100% - 16px);";
+  stav.textContent = "Načítám letadla…";
+  box.appendChild(stav);
+  var zdroj = document.createElement("div");
+  zdroj.style.cssText = tag + "top:44px;left:8px;display:none;";
+  box.appendChild(zdroj);
+
+  function nedostupne() {
+    Object.keys(planes).forEach(function(h) { map.removeLayer(planes[h]); }); planes = {};
+    zdroj.style.display = "none";
+    stav.innerHTML = "Živá letadla teď nejsou dostupná. <a href='https://globe.adsb.fi/?lat=49.675&lon=13.275&zoom=9' target='_blank' rel='noopener' style='color:#FF6B6B;'>Otevřít mapu adsb.fi</a>";
+  }
+  function letadel(n) { return n === 1 ? "1 letadlo" : n > 1 && n < 5 ? n + " letadla" : n + " letadel"; }
+
+  function popisek(stari) {
+    stav.textContent = stari > 30000 ? letadel(planesN) + " do 200 km, stav před " + Math.round(stari / 1000) + " s" : "Živě: " + letadel(planesN) + " do 200 km";
   }
 
   function fetchPlanes() {
-    // adsb.lol API - aircraft in bounding box around Plzeňský + Karlovarský kraj
-    // lat 49.0-50.8, lon 12.0-14.0
-    fetch("https://api.cors.lol/?url=https://api.adsb.lol/v2/lat/49.95/lon/13.20/dist/150")
-      .then(r => r.json())
-      .then(data => {
-        // Remove old markers
-        Object.values(planeLayer).forEach(m => map.removeLayer(m));
-        planeLayer = {};
-
-        if (!data.ac) return;
-        // Hide loader
-        var loader = document.getElementById("map-loading");
-        if (loader) loader.style.display = "none";
-        
-        // Show count
-        var countDiv = document.getElementById("map-count");
-        if (!countDiv) {
-          countDiv = document.createElement("div");
-          countDiv.id = "map-count";
-          countDiv.style.cssText = "position:absolute;top:8px;left:8px;z-index:1000;background:rgba(13,14,16,0.8);padding:4px 10px;font-family:Barlow Condensed,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.1);";
-          document.getElementById("lzsmap").appendChild(countDiv);
-        }
-        var withPos = data.ac.filter(a => a.lat && a.lon).length;
-        countDiv.textContent = withPos + " letadel v oblasti";
-
-        data.ac.forEach(function(ac) {
-          if (!ac.lat || !ac.lon) return;
-          var hex = ac.hex || "";
-          var call = ac.flight ? ac.flight.trim() : hex;
-          var alt = ac.alt_baro || 0;
-          var isK07 = K07_HEX.some(h => hex.toLowerCase() === h.toLowerCase())
-                   || (call && call.toUpperCase().includes("KRYST"));
-
-          var marker = L.marker([ac.lat, ac.lon], {
-            icon: planeIcon(hex, call, alt, ac),
-            zIndexOffset: isK07 ? 1000 : 0
-          }).addTo(map);
-
-          var spd = ac.gs ? Math.round(ac.gs * 1.852) + " km/h" : "–";
-          var altM = alt && alt !== "ground" ? Math.round(alt * 0.3048) + " m" : "na zemi";
-          var popupContent = "<div style='font-family:Barlow Condensed,sans-serif;min-width:140px;'>"
-            + "<b style='color:" + (isK07 ? "#FF2020" : "#D42B2B") + ";font-size:13px;letter-spacing:1px;'>"
-            + (isK07 ? "🚁 KRYŠTOF 07" : "✈ " + call) + "</b><br>"
-            + "<span style='color:#aaa;font-size:11px;'>"
-            + "Výška: " + altM + "<br>"
-            + "Rychlost: " + spd + "<br>"
-            + "ICAO: " + hex
-            + "</span></div>";
-          marker.bindPopup(popupContent);
-          planeLayer[hex] = marker;
-        });
-      })
-      .catch(e => {
-        console.log("ADS-B fetch error:", e);
-        // Try alternative endpoint
-        fetch("https://opensky-network.org/api/states/all?lamin=49.0&lomin=12.0&lamax=51.0&lomax=14.5")
-          .then(r => r.json())
-          .then(data => {
-            if (!data.states) return;
-            data.states.forEach(function(ac) {
-              if (!ac[6] || !ac[5]) return;
-              var marker = L.marker([ac[6], ac[5]], {
-                icon: L.divIcon({
-                  html: "<div style=\"font-size:14px;color:rgba(200,200,180,0.85);text-shadow:0 0 4px #000;\">✈</div>",
-                  iconSize: [14,14], iconAnchor: [7,7], className: ""
-                })
-              }).addTo(map);
-              marker.bindPopup("<b>" + (ac[1] ? ac[1].trim() : ac[0]) + "</b><br>Výška: " + Math.round((ac[7]||0)) + " m");
-            });
-          })
-          .catch(e2 => console.log("OpenSky error:", e2));
+    clearTimeout(planesTimer);
+    if (planesBusy) return;
+    planesBusy = true;
+    var dalsi = 15000;
+    fetch(LETADLA_URL).then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d) {
+      if (d.age > 120) throw new Error("stare");
+      var ted = {}, okoli = d.ac.filter(function(ac) {
+        return ac.hex && ac.lat && ac.lon && map.distance([ac.lat, ac.lon], [49.6753, 13.2753]) < 200000;
       });
+      okoli.forEach(function(ac) {
+        ted[ac.hex] = 1;
+        var m = planes[ac.hex];
+        if (m) { m.setLatLng([ac.lat, ac.lon]); m.setIcon(planeIcon(ac)); m.setPopupContent(planePopup(ac)); }
+        else planes[ac.hex] = L.marker([ac.lat, ac.lon], { icon: planeIcon(ac), zIndexOffset: isKrystof(ac) ? 1000 : 0, keyboard: false }).bindPopup(planePopup(ac)).addTo(map);
+      });
+      Object.keys(planes).forEach(function(h) { if (!ted[h]) { map.removeLayer(planes[h]); delete planes[h]; } });
+      planesAt = Date.now() - (d.age || 0) * 1000; planesN = okoli.length;
+      popisek(Date.now() - planesAt);
+      if (d.age > 15) dalsi = 7000; // starší data z paměti – zkusit čerstvá dřív
+      var fi = (d.source || "").indexOf("adsb.lol") < 0;
+      zdroj.innerHTML = "Data: <a href='https://" + (fi ? "adsb.fi" : "adsb.lol") + "' target='_blank' rel='noopener' style='color:inherit;'>" + (fi ? "adsb.fi" : "adsb.lol") + "</a>";
+      zdroj.style.display = "";
+    }).catch(function() {
+      dalsi = 5000;
+      var stari = Date.now() - planesAt;
+      if (planesAt && stari < 120000) { popisek(stari); }
+      else if (planesAt || Date.now() - planesStart > 45000) { nedostupne(); dalsi = 20000; }
+    }).then(function() { planesBusy = false; if (mapaVidet && !document.hidden) planesTimer = setTimeout(fetchPlanes, dalsi); });
   }
 
-  // Loading indicator
-  var loadDiv = document.createElement("div");
-  loadDiv.id = "map-loading";
-  loadDiv.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1000;background:rgba(13,14,16,0.85);padding:12px 20px;font-family:Barlow Condensed,sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray2);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:8px;";
-  loadDiv.innerHTML = "<span style='width:8px;height:8px;border-radius:50%;border:2px solid #D42B2B;border-top-color:transparent;display:inline-block;animation:spin-loader 0.8s linear infinite;'></span> Načítám letadla...";
-  document.getElementById("lzsmap").appendChild(loadDiv);
-
-  fetchPlanes();
-  setInterval(fetchPlanes, 10000);
-
-  // Live indicator
-  var liveDiv = document.createElement("div");
-  liveDiv.style.cssText = "position:absolute;bottom:8px;right:8px;z-index:1000;background:rgba(13,14,16,0.8);padding:4px 10px;font-family:Barlow Condensed,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#D42B2B;border:1px solid rgba(212,43,43,0.3);display:flex;align-items:center;gap:6px;";
-  liveDiv.innerHTML = "<span style='width:6px;height:6px;border-radius:50%;background:#FF2020;display:inline-block;animation:dpulse 1.5s ease-out infinite;'></span> LIVE · adsb.lol";
-  document.getElementById("lzsmap").appendChild(liveDiv); // refresh every 15s
+  // stahovat jen když je mapa vidět
+  var mapaVidet = false;
+  function planuj() {
+    clearTimeout(planesTimer);
+    if (mapaVidet && !document.hidden) { planesStart = planesStart || Date.now(); fetchPlanes(); }
+  }
+  new IntersectionObserver(function(es) { mapaVidet = es[es.length - 1].isIntersecting; planuj(); }, { rootMargin: "200px" }).observe(box);
+  document.addEventListener("visibilitychange", planuj);
 });
 </script>
 
 <script>
 function fetchWeather() {
-  // NOAA aviationweather.gov - free, no API key, CORS ok
-  var url = "https://aviationweather.gov/api/data/metar?ids=LKLN&format=json&taf=false&hours=1";
+  // METAR LKLN z NOAA přes vlastní mezičlánek (aviationweather.gov prohlížeč napřímo nepustí)
+  var url = "https://lzs-linecz.kuera.workers.dev/metar";
   
   fetch(url)
     .then(r => r.json())
@@ -1544,7 +1517,7 @@ function fetchWeather() {
       }
       
       // Flight category
-      var cat = m.flight_category || "";
+      var cat = m.fltCat || "";
       var catColor = cat === "VFR" ? "#3DAA6E" : cat === "MVFR" ? "#4A90D9" : cat === "IFR" ? "#E8C547" : "#D42B2B";
       var catText = cat === "VFR" ? "VFR – Vizuální lety" : cat === "MVFR" ? "MVFR – Omezená viditelnost" : cat === "IFR" ? "IFR – Přístrojové podmínky" : cat === "LIFR" ? "LIFR – Velmi špatné podmínky" : cloudText;
       
@@ -1565,8 +1538,8 @@ function fetchWeather() {
       var obsTime = m.reportTime || m.obsTime || "";
       if (obsTime) {
         var d = new Date(obsTime);
-        var h = d.getHours().toString().padStart(2,"0");
-        var min = d.getMinutes().toString().padStart(2,"0");
+        var h = d.getUTCHours().toString().padStart(2,"0");
+        var min = d.getUTCMinutes().toString().padStart(2,"0");
         document.getElementById("w-time").textContent = "METAR " + h + ":" + min + " UTC";
       }
     })
