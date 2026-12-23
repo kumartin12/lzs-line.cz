@@ -26,6 +26,10 @@
   <meta name="robots" content="index, follow">
   <meta name="description" content="Letecká záchranná služba Kryštof 07 na letišti Plzeň–Líně. Armáda České republiky, vrtulník W-3A Sokol, provoz 24/7.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚁</text></svg>">
+<script>
+// vzhled webu – volba návštěvníka uložená jen v jeho prohlížeči
+(function(){try{var t=localStorage.getItem("lzs-vzhled");if(t==="den"||t==="armada")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root {
@@ -593,6 +597,72 @@ nav.solid{background:rgba(13,14,16,.94);padding-top:.7rem;padding-bottom:.7rem;b
 @media(prefers-reduced-motion:reduce){.ready-dot{animation:none;}}
 :root{--gray:#828997;}
 .hamburger{min-width:44px;min-height:44px;justify-content:center;}
+
+/* ===== přepínač vzhledu (Noc = výchozí, Den, Armáda) ===== */
+.nav-r{display:flex;align-items:center;gap:.9rem;}
+.theme-btn{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .9rem;background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--white);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:border-color .2s,background .2s;}
+.theme-btn:hover{border-color:var(--red2);}
+.theme-btn:focus-visible{outline:2px solid var(--red2);outline-offset:2px;}
+.theme-sw{width:14px;height:14px;border-radius:50%;flex-shrink:0;background:linear-gradient(90deg,#0D0E10 50%,#D42B2B 50%);box-shadow:0 0 0 1px rgba(255,255,255,.4);}
+html[data-theme="den"] .theme-sw{background:linear-gradient(90deg,#F4F1EC 50%,#D42B2B 50%);box-shadow:0 0 0 1px rgba(0,0,0,.35);}
+html[data-theme="armada"] .theme-sw{background:linear-gradient(90deg,#4B5320 50%,#D42B2B 50%);}
+@media(max-width:600px){.theme-lbl{display:none;}.theme-btn{padding:0 .75rem;}}
+html{transition:none;}
+
+/* ── DEN: světlý vzhled ── */
+html[data-theme="den"]{
+  --white:#16181C;--cream:#2A2D33;--dark:#F4F1EC;--dark2:#EAE5DC;--dark3:#FFFFFF;
+  --gray:#5B616C;--gray2:#41464F;--red:#C42424;--red2:#B81E1E;
+}
+/* části nad videem / tmavými plochami si nechávají tmavou paletu */
+html[data-theme="den"] .hero,
+html[data-theme="den"] nav:not(.solid),
+html[data-theme="den"] .mobile-menu,
+html[data-theme="den"] .sound-btn{
+  --white:#F5F0EB;--cream:#EDE6DA;--dark:#0D0E10;--dark2:#141618;--dark3:#1C1E22;
+  --gray:#828997;--gray2:#9CA3AF;--red:#D42B2B;--red2:#FF3D3D;
+}
+html[data-theme="den"] body::before{opacity:.25;}
+html[data-theme="den"] nav.solid{background:rgba(244,241,236,.95);box-shadow:0 1px 0 rgba(0,0,0,.1);}
+html[data-theme="den"] nav.solid .nav-links a{color:#3A3F47;}
+html[data-theme="den"] nav.solid .nav-links a.on,html[data-theme="den"] nav.solid .nav-links a:hover{color:var(--red2);}
+html[data-theme="den"] nav.solid .theme-btn{border-color:rgba(0,0,0,.25);}
+html[data-theme="den"] .stats-bar{border-bottom-color:rgba(0,0,0,.1);}
+html[data-theme="den"] .sc{border-right-color:rgba(0,0,0,.1);}
+html[data-theme="den"] .id-card,html[data-theme="den"] .cov-vis{border-color:rgba(0,0,0,.1);box-shadow:0 2px 14px rgba(0,0,0,.05);}
+html[data-theme="den"] .id-card::after{color:rgba(196,36,36,.08);}
+html[data-theme="den"] .id-tbl tr,html[data-theme="den"] .spec-t tr,html[data-theme="den"] .tl-item,html[data-theme="den"] .ci{border-color:rgba(0,0,0,.1);}
+html[data-theme="den"] .mise-bg,html[data-theme="den"] .hist-bg{border-color:rgba(0,0,0,.08);}
+html[data-theme="den"] .mise-g{background:rgba(0,0,0,.09);}
+html[data-theme="den"] .mc-n{color:rgba(0,0,0,.13);}
+html[data-theme="den"] .tl::before{background:rgba(0,0,0,.12);}
+html[data-theme="den"] .tl-year::after{box-shadow:0 0 0 3px rgba(196,36,36,.18);}
+html[data-theme="den"] .cr{border-left-color:rgba(0,0,0,.08);}
+html[data-theme="den"] .weather-bar{border-color:rgba(0,0,0,.1);}
+html[data-theme="den"] #mapa-lzs,html[data-theme="den"] #zajimavosti{border-top-color:rgba(0,0,0,.08) !important;}
+html[data-theme="den"] #lzs-map-cr{border-color:rgba(0,0,0,.12) !important;}
+html[data-theme="den"] #zajimavosti .wrap>div>div{border-top-color:rgba(0,0,0,.08) !important;border-right-color:rgba(0,0,0,.08) !important;border-bottom-color:rgba(0,0,0,.08) !important;box-shadow:0 2px 14px rgba(0,0,0,.05);}
+html[data-theme="den"] footer,html[data-theme="den"] .f-disc{background:#E2DDD3;}
+html[data-theme="den"] footer{border-top-color:rgba(0,0,0,.08);}
+html[data-theme="den"] .fl,html[data-theme="den"] .fr{color:#2A2D33;}
+html[data-theme="den"] .f-disc{color:#4A4F58;}
+html[data-theme="den"] footer a{color:#5B616C !important;}
+
+/* ── ARMÁDA: olivová / khaki ── */
+html[data-theme="armada"]{
+  --white:#ECE8D6;--cream:#DCD6BC;--dark:#14170E;--dark2:#1B1F13;--dark3:#252A1A;
+  --gray:#8E937A;--gray2:#B6B89F;--red:#D42B2B;--red2:#FF4A3D;
+}
+html[data-theme="armada"] nav.solid,html[data-theme="armada"] .mobile-menu{background:rgba(20,23,14,.96);}
+html[data-theme="armada"] .nav-links a{color:#C9C8AE;}
+html[data-theme="armada"] .nav-links a.on,html[data-theme="armada"] .nav-links a:hover{color:var(--red2);}
+html[data-theme="armada"] .mc-tag{background:#4B5320;}
+html[data-theme="armada"] .ac-strip{background:#4B5320;}
+html[data-theme="armada"] .ticker{background:#4B5320;border-top-color:#2E3314;}
+html[data-theme="armada"] .stats-bar,html[data-theme="armada"] .mise-bg,html[data-theme="armada"] .hist-bg{border-color:rgba(201,196,150,.12);}
+html[data-theme="armada"] .mise-g{background:rgba(201,196,150,.1);}
+html[data-theme="armada"] footer,html[data-theme="armada"] .f-disc{background:#0E100A;}
+html[data-theme="armada"] .sound-btn{background:rgba(20,23,14,.9);}
 </style>
 
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
@@ -637,20 +707,43 @@ function lzsTilesOnClick(map, id) {
     <li><a href="#vrtulnik">Vrtulník</a></li>
     <li><a href="#historie">Historie</a></li>
     <li><a href="#mapa-lzs">Mapa LZS</a></li>
+    <li><a href="#aplikace">Aplikace</a></li>
     <li><a href="#zajimavosti">Zajímavosti</a></li>
     <li><a href="#pokryti">Pokrytí</a></li>
     <li><a href="#kontakt">Kontakt</a></li>
   </ul>
-  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
-    <span></span><span></span><span></span>
+  <div class="nav-r">
+    <button type="button" class="snow-btn" id="snowBtn" aria-label="Sněžení" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg></button>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Změnit vzhled webu" title="Změnit vzhled webu">
+      <span class="theme-sw" aria-hidden="true"></span><span class="theme-lbl" id="themeLbl">Noc</span>
+    </button>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
   </div>
 </nav>
+<script>
+(function(){
+  var order=["noc","den","armada"], names={noc:"Noc",den:"Den",armada:"Armáda"};
+  var btn=document.getElementById("themeBtn"), lbl=document.getElementById("themeLbl");
+  function cur(){return document.documentElement.getAttribute("data-theme")||"noc";}
+  function show(){var c=cur(),n=order[(order.indexOf(c)+1)%order.length];lbl.textContent=names[c];btn.setAttribute("aria-label","Vzhled: "+names[c]+". Přepnout na: "+names[n]);btn.title="Přepnout vzhled na: "+names[n];}
+  btn.addEventListener("click",function(){
+    var n=order[(order.indexOf(cur())+1)%order.length];
+    if(n==="noc")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",n);
+    try{if(n==="noc")localStorage.removeItem("lzs-vzhled");else localStorage.setItem("lzs-vzhled",n);}catch(e){}
+    show();
+  });
+  show();
+})();
+</script>
 <div class="mobile-menu" id="mobileMenu">
   <button onclick="toggleMenu()" style="position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:white;font-size:2rem;cursor:pointer;line-height:1;padding:0.5rem;">✕</button>
   <a href="#o-nas" onclick="toggleMenu()">O nás</a>
   <a href="#mise" onclick="toggleMenu()">Mise</a>
   <a href="#vrtulnik" onclick="toggleMenu()">Vrtulník</a>
   <a href="#historie" onclick="toggleMenu()">Historie</a>
+  <a href="#aplikace" onclick="toggleMenu()">Aplikace</a>
   <a href="#zajimavosti" onclick="toggleMenu()">Zajímavosti</a>
   <a href="#pokryti" onclick="toggleMenu()">Pokrytí</a>
   <a href="#kontakt" onclick="toggleMenu()">Kontakt</a>
@@ -976,6 +1069,107 @@ function toggleMenu() {
   <div id="lzs-map-cr" style="height:480px;border:1px solid rgba(255,255,255,.07);"></div>
 </div>
 </section>
+<!-- APLIKACE LZS PILOT -->
+<style>
+.pl-g{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:5rem;align-items:start;}
+.pl-list{list-style:none;margin:0 0 2rem;border-top:1px solid var(--pl-line);}
+#aplikace{--pl-line:rgba(255,255,255,.1);background:var(--dark2);border-top:1px solid var(--pl-line);}
+html[data-theme="den"] #aplikace{--pl-line:rgba(0,0,0,.12);}
+.pl-list li{border-bottom:1px solid var(--pl-line);}
+.pl-b{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:.75rem 1.2rem;color:var(--gray2);cursor:pointer;font-family:'Barlow',sans-serif;font-size:1rem;line-height:1.6;transition:background .2s,border-color .2s;}
+.pl-b strong{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:.03em;color:var(--white);}
+.pl-b:hover{background:var(--dark3);}
+.pl-b[aria-pressed="true"]{background:var(--dark3);border-left-color:var(--red);}
+.pl-b:focus-visible,.pl-pause:focus-visible{outline:2px solid var(--red2);outline-offset:2px;}
+.pl-note{font-size:.95rem;line-height:1.7;color:var(--gray2);max-width:600px;}
+.pl-note strong{color:var(--white);}
+.pl-fig{position:sticky;top:90px;margin:0;width:100%;max-width:300px;justify-self:center;}
+.pl-phone{border:9px solid #08090a;border-radius:38px;overflow:hidden;background:#08090a;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 24px 50px rgba(0,0,0,.35);}
+.pl-phone video{display:block;width:100%;aspect-ratio:560/1126;object-fit:cover;border-radius:29px;}
+.pl-pause{display:block;margin:1rem auto 0;min-height:44px;padding:0 1.2rem;background:none;border:1px solid var(--gray);color:var(--white);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.06em;}
+.pl-fig figcaption{margin-top:.8rem;text-align:center;font-size:.85rem;line-height:1.5;color:var(--gray2);}
+.pl-cta{display:flex;align-items:center;justify-content:space-between;gap:3rem;margin-top:4rem;padding:2.2rem 2.5rem;background:var(--dark3);border:1px solid var(--pl-line);}
+.pl-cta h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.05;letter-spacing:.03em;color:var(--white);margin-bottom:.7rem;}
+.pl-cta p{font-size:1.05rem;line-height:1.7;color:var(--gray2);max-width:600px;}
+.pl-cta-r{flex-shrink:0;text-align:center;}
+.pl-mail{display:block;padding:1rem 1.8rem;background:#C42424;color:#fff;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:.04em;transition:background .2s;}
+.pl-mail:hover{background:#A81C1C;}
+.pl-mail:focus-visible{outline:2px solid var(--white);outline-offset:3px;}
+.pl-cta-r span{display:block;margin-top:.7rem;font-size:.95rem;color:var(--gray2);user-select:all;}
+@media(max-width:760px){.pl-cta{flex-direction:column;align-items:stretch;gap:1.6rem;margin-top:3rem;padding:1.6rem 1.3rem;}}
+@media(max-width:960px){#aplikace{scroll-margin-top:2rem;}.pl-g{grid-template-columns:minmax(0,1fr);gap:2.5rem;}.pl-fig{position:static;order:-1;max-width:260px;}.pl-g>*{min-width:0;}}
+/* devět položek v menu se vejde až od širšího okna */
+.nav-links{gap:clamp(1rem,1.7vw,2.5rem);}
+.nav-links a{white-space:nowrap;}
+@media(min-width:961px) and (max-width:1320px){.nav-links{gap:.95rem;}.nav-links a{font-size:.82rem;letter-spacing:.05em;}nav{padding-left:1.5rem;padding-right:1.5rem;}}
+</style>
+<section id="aplikace">
+<div class="wrap">
+  <div class="ey">Aplikace ve vývoji</div>
+  <h2 class="stitle">LZS Pilot</h2>
+  <p class="sbody" style="margin-bottom:2.5rem;">Mapa pro posádky záchranných vrtulníků na iPhone a iPad. Ukazuje elektrická vedení, přistávací plochy, vzdušné prostory a počasí. Ukázky se střídají samy, klepnutím si vyberete jednu z nich.</p>
+  <div class="pl-g">
+    <div>
+      <ul class="pl-list">
+        <li><button type="button" class="pl-b" data-clip="vedeni" aria-pressed="true"><strong>Výstraha na elektrické vedení</strong>Hlásí vzdálenost k vedení před strojem. Nejdřív žlutě, zblízka červeně.</button></li>
+        <li><button type="button" class="pl-b" data-clip="hledani" aria-pressed="false"><strong>Vyhledání cíle</strong>Stačí napsat část názvu nemocnice, obce nebo souřadnice. Trasa se hned ukáže na mapě.</button></li>
+        <li><button type="button" class="pl-b" data-clip="let" aria-pressed="false"><strong>Cesta k cíli</strong>Za letu je vidět trasa, kurz, zbývající vzdálenost a čas. Mapa se může otáčet podle směru letu.</button></li>
+        <li><button type="button" class="pl-b" data-clip="plochy" aria-pressed="false"><strong>Přistávací plochy a prostory</strong>Letiště, heliporty, hřiště a vzdušné prostory na jedné mapě.</button></li>
+        <li><button type="button" class="pl-b" data-clip="radar" aria-pressed="false"><strong>Meteoradar ČHMÚ</strong>Srážky přímo v letové mapě.</button></li>
+        <li><button type="button" class="pl-b" data-clip="pocasi" aria-pressed="false"><strong>Zprávy METAR a TAF</strong>Počasí z Líní i dalších blízkých letišť. U každé zprávy je vidět, jak je stará.</button></li>
+        <li><button type="button" class="pl-b" data-clip="noc" aria-pressed="false"><strong>Noční režim</strong>Ztlumená mapa, která v kabině neoslňuje.</button></li>
+        <li><button type="button" class="pl-b" data-clip="vrstvy" aria-pressed="false"><strong>Volitelné vrstvy</strong>Na mapě zůstane jen to, co posádka právě potřebuje.</button></li>
+      </ul>
+      <p class="pl-note"><strong>Aplikace zatím není ke stažení.</strong> Jde o doplňkovou pomůcku, ne o certifikovaný navigační prostředek. Data o vedeních a překážkách nemusí být úplná.</p>
+    </div>
+    <figure class="pl-fig">
+      <div class="pl-phone"><video id="plVideo" muted playsinline preload="none" poster="pilot/vedeni.jpg" aria-label="Ukázka aplikace: Výstraha na elektrické vedení"></video></div>
+      <button type="button" class="pl-pause" id="plPause">Přehrát ukázku</button>
+      <figcaption>Záznamy obrazovky z testů na zemi a ze simulovaného letu. Mapový podklad © Mapy.cz, Seznam.cz a.s. a další. Vedení a překážky © přispěvatelé OpenStreetMap.</figcaption>
+    </figure>
+  </div>
+  <div class="pl-cta">
+    <div>
+      <h3>Létáte u záchranky a hodila by se vám?</h3>
+      <p>Aplikace vzniká pro posádky LZS. Pokud byste ji chtěli vidět naživo, vyzkoušet nebo říct, co by měla umět, napište. Domluvíme se na ukázce.</p>
+    </div>
+    <div class="pl-cta-r">
+      <a class="pl-mail" href="mailto:vyvoj@dameappku.cz?subject=LZS%20Pilot%20%E2%80%93%20z%C3%A1jem%20o%20uk%C3%A1zku">Mám zájem o ukázku</a>
+      <span>vyvoj@dameappku.cz</span>
+    </div>
+  </div>
+</div>
+</section>
+<script>
+(function(){
+  var v=document.getElementById("plVideo"), p=document.getElementById("plPause"), bs=[].slice.call(document.querySelectorAll(".pl-b"));
+  var still=matchMedia("(prefers-reduced-motion:reduce)").matches, clip="vedeni", stopped=still, auto=true, runs=0;
+  function play(){ if(!v.getAttribute("src"))v.src="pilot/"+clip+".mp4"; var r=v.play(); if(r)r.catch(function(){}); }
+  function label(){ p.textContent=v.paused?"Přehrát ukázku":"Pozastavit ukázku"; }
+  v.addEventListener("play",label); v.addEventListener("pause",label);
+  function choose(b){
+    clip=b.getAttribute("data-clip"); runs=0;
+    bs.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    v.poster="pilot/"+clip+".jpg"; v.src="pilot/"+clip+".mp4";
+    v.setAttribute("aria-label","Ukázka aplikace: "+b.querySelector("strong").textContent);
+  }
+  // ukázky se střídají samy; kdo si jednu vybere, tomu se opakuje jen ta jeho
+  v.addEventListener("ended",function(){
+    runs++;
+    if(auto&&runs*v.duration>=6)choose(bs[(bs.findIndex(function(b){return b.getAttribute("data-clip")===clip;})+1)%bs.length]);
+    if(!stopped)play();
+  });
+  bs.forEach(function(b){ b.addEventListener("click",function(){
+    auto=false; choose(b);
+    stopped=still; if(!still)play(); label();
+    // na mobilu je telefon nad seznamem – ukázat ho, když není vidět
+    var r=v.getBoundingClientRect(); if(r.bottom<200||r.top>innerHeight-200)v.scrollIntoView({behavior:still?"auto":"smooth",block:"center"});
+  });});
+  p.addEventListener("click",function(){ if(v.paused){stopped=false;play();}else{stopped=true;v.pause();} });
+  // video se stáhne až ve chvíli, kdy k němu návštěvník dojede
+  new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting){if(!stopped)play();}else v.pause(); });},{threshold:.25}).observe(v);
+})();
+</script>
 <!-- ZAJÍMAVOSTI -->
 <section id="zajimavosti" style="background:var(--dark2);border-top:1px solid rgba(255,255,255,.07);">
 <div class="wrap">
@@ -1544,7 +1738,7 @@ window.addEventListener("load", function() {
   const nav = document.querySelector('nav');
   const bar = document.createElement('div'); bar.className = 'prog'; bar.setAttribute('aria-hidden','true'); document.body.prepend(bar);
   const links = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
   const onScroll = () => {
     nav.classList.toggle('solid', scrollY > 40);
     const h = document.documentElement.scrollHeight - innerHeight;
@@ -1578,6 +1772,58 @@ window.addEventListener("load", function() {
                            : 'Je noc · vzlet do 10 minut';
   };
   tick(); setInterval(tick, 1000);
+})();
+</script>
+<!-- SNĚŽENÍ: samo se zapne jen od prosince do února -->
+<style>
+#snih{position:fixed;inset:0;width:100%;height:100%;z-index:800;pointer-events:none;}
+.snow-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--white);cursor:pointer;}
+.snow-btn[hidden]{display:none;}
+.snow-btn svg{width:20px;height:20px;opacity:.45;}
+.snow-btn[aria-pressed="true"] svg{opacity:1;}
+.snow-btn:hover{border-color:var(--red2);}
+.snow-btn:focus-visible{outline:2px solid var(--red2);outline-offset:2px;}
+html[data-theme="den"] nav.solid .snow-btn{border-color:rgba(0,0,0,.25);}
+@media(max-width:400px){.nav-r{gap:.45rem;}}
+@media(max-width:370px){nav{padding-left:.8rem !important;padding-right:.8rem !important;}.nav-logo{gap:.5rem;}.nav-logo span{white-space:nowrap;}}
+</style>
+<script>
+(function(){
+  var m=new Date().getMonth(); if(m!==11&&m>1)return;            // prosinec, leden, únor
+  var btn=document.getElementById("snowBtn"), c=document.createElement("canvas"), x=c.getContext("2d");
+  c.id="snih"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c); btn.hidden=false;
+  var saved=null; try{saved=localStorage.getItem("lzs-snih");}catch(e){}
+  // kdo má v systému omezené animace, tomu sněží jen když si to sám zapne
+  var on=saved?saved==="1":!matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var W,H,f=[],raf=0,last=0;
+  function flake(top){var r=1+Math.random()*2.2;return {x:Math.random()*W,y:top?-5:Math.random()*H,r:r,v:14+r*14,p:Math.random()*6.28,a:.35+Math.random()*.5};}
+  function size(){
+    var d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+    if(w===W&&h===H)return;
+    var fresh=w!==W; W=w;H=h; c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    var n=Math.min(110,Math.round(W*H/13000));
+    if(fresh)f=[]; f.length=Math.min(f.length,n); while(f.length<n)f.push(flake(false));
+  }
+  function draw(t){
+    raf=requestAnimationFrame(draw);
+    var s=Math.min((t-last)/1000,.05); last=t;
+    x.clearRect(0,0,W,H);
+    x.fillStyle=document.documentElement.getAttribute("data-theme")==="den"?"#7F97B5":"#fff";
+    for(var i=0;i<f.length;i++){var k=f[i];
+      k.y+=k.v*s; k.p+=s*.8; k.x+=Math.sin(k.p)*k.r*6*s;
+      if(k.y>H+5)k=f[i]=flake(true);
+      x.globalAlpha=k.a; x.beginPath(); x.arc(k.x,k.y,k.r,0,6.283); x.fill();
+    }
+  }
+  function sync(){
+    cancelAnimationFrame(raf);raf=0;
+    btn.setAttribute("aria-pressed",on?"true":"false"); btn.title=on?"Vypnout sněžení":"Zapnout sněžení";
+    if(on&&!document.hidden){size();last=performance.now();raf=requestAnimationFrame(draw);}else if(!on)x.clearRect(0,0,W||0,H||0);
+  }
+  btn.addEventListener("click",function(){on=!on;try{localStorage.setItem("lzs-snih",on?"1":"0");}catch(e){}sync();});
+  addEventListener("resize",function(){if(on)size();});
+  document.addEventListener("visibilitychange",sync);
+  sync();
 })();
 </script>
 </body>
