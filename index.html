@@ -593,7 +593,8 @@ nav.solid{background:rgba(13,14,16,.94);padding-top:.7rem;padding-bottom:.7rem;b
 .ready-note{max-width:34rem;margin-top:.7rem;font-size:.8rem;line-height:1.5;color:var(--gray2);}
 .ready-time{display:flex;flex-direction:column;align-items:flex-end;}
 .ready-time b{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--white);}
-@media(max-width:600px){.ready{flex-wrap:wrap;}.ready-time{align-items:flex-start;}.hero-photo-cap{right:1rem !important;bottom:5rem !important;}}
+/* mobil: čas na vlastním řádku pod hlášením, popisek fotky dole vedle tlačítka zvuku */
+@media(max-width:600px){.ready{flex-wrap:wrap;row-gap:.8rem;}.ready-txt{flex:1 1 0;}.ready-time{flex:1 0 100%;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:.1rem .7rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.12);}.ready-time span{white-space:nowrap;}.hero-photo-cap{left:1rem;right:6.8rem !important;bottom:1.2rem !important;font-size:.8rem !important;line-height:1.35;}}
 @media(prefers-reduced-motion:reduce){.ready-dot{animation:none;}}
 :root{--gray:#828997;}
 .hamburger{min-width:44px;min-height:44px;justify-content:center;}
